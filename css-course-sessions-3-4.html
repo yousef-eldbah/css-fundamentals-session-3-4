@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Fundamentals - Sessions 3 & 4 | Yousef Eldbah</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161921;
+    --card: #1e2330;
+    --border: #2a3045;
+    --accent: #4f8ef7;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+    --code-bg: #111827;
+    --danger: #f87171;
+    --warn: #fbbf24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+    direction: ltr;
+    text-align: left;
+  }
+
+  /* Arabic text helper */
+  .ar {
+    font-family: 'Cairo', sans-serif;
+    direction: rtl;
+    text-align: right;
+    display: block;
+  }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,15,20,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .nav-brand { display: flex; align-items: center; gap: .75rem; }
+  .nav-brand .logo {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; color: #fff; font-family: 'Fira Code', monospace;
+  }
+  .nav-brand span { font-weight: 700; font-size: 1rem; }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .2s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  .hero {
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(79,142,247,.15), transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(79,142,247,.12); border: 1px solid rgba(79,142,247,.3);
+    border-radius: 999px; padding: .35rem 1rem; font-size: .8rem;
+    color: var(--accent); margin-bottom: 1.5rem; font-family: 'Fira Code', monospace;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900; line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 70%, var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+  }
+  .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 2rem; font-size: 1.05rem; }
+  .hero-meta { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+  .hero-meta .chip {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: .4rem .9rem; font-size: .85rem; color: var(--muted);
+  }
+  .hero-meta .chip span { color: var(--text); font-weight: 600; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+  .session-header {
+    padding: 3rem 0 1rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .session-pill {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; font-weight: 700; font-size: .8rem;
+    border-radius: 999px; padding: .3rem .9rem; white-space: nowrap;
+  }
+  .session-title { font-size: 1.6rem; font-weight: 800; }
+
+  .part { margin-bottom: 2.5rem; }
+  .part-header {
+    display: flex; align-items: center; gap: .75rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px 12px 0 0;
+    cursor: pointer; user-select: none;
+  }
+  .part-num {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .85rem; color: #fff; flex-shrink: 0;
+    font-family: 'Fira Code', monospace;
+  }
+  .part-title { font-weight: 700; font-size: 1.05rem; flex: 1; }
+  .part-sub { color: var(--muted); font-size: .82rem; font-family: 'Fira Code', monospace; }
+  .toggle-icon { color: var(--muted); transition: transform .3s; font-size: 1.1rem; }
+  .part-body {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 1.5rem;
+    display: none;
+  }
+  .part-body.open { display: block; }
+
+  /* Section blocks */
+  .section { margin-bottom: 1.75rem; }
+  .section:last-child { margin-bottom: 0; }
+
+  .label {
+    font-size: .7rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; font-family: 'Fira Code', monospace;
+    padding: .2rem .6rem; border-radius: 4px; display: inline-block;
+    margin-bottom: .6rem;
+  }
+  .label-def     { background: rgba(79,142,247,.15);  color: var(--accent); }
+  .label-syntax  { background: rgba(167,139,250,.15); color: var(--accent2); }
+  .label-example { background: rgba(52,211,153,.15);  color: var(--accent3); }
+  .label-life    { background: rgba(251,146,60,.15);  color: var(--accent4); }
+  .label-mistake { background: rgba(248,113,113,.15); color: var(--danger); }
+  .label-challenge{ background: rgba(251,191,36,.15); color: var(--warn); }
+  .label-interview{ background: rgba(79,142,247,.1);  color: var(--accent); }
+  .label-visual  { background: rgba(52,211,153,.1);   color: var(--accent3); }
+
+  /* English description */
+  .desc-en {
+    color: var(--muted); font-size: .9rem; margin-bottom: .4rem;
+    font-family: 'Cairo', sans-serif; direction: ltr; text-align: left;
+  }
+  /* Arabic description — styled differently */
+  .desc-ar {
+    background: rgba(79,142,247,.05);
+    border-right: 3px solid var(--accent2);
+    border-radius: 0 6px 6px 0;
+    padding: .5rem .75rem;
+    margin: .4rem 0 .6rem;
+    font-size: .9rem;
+    color: var(--text);
+    direction: rtl;
+    text-align: right;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    font-family: 'Fira Code', monospace;
+    font-size: .85rem;
+    line-height: 1.7;
+    margin: .75rem 0;
+    direction: ltr;
+    text-align: left;
+  }
+  pre code { color: #e2e8f0; }
+  .kw  { color: #c792ea; }
+  .sel { color: #80cbc4; }
+  .prop{ color: #82aaff; }
+  .val { color: #c3e88d; }
+  .cmt { color: #546e7a; font-style: italic; }
+  .tag { color: #f07178; }
+  .attr{ color: #ffcb6b; }
+  .str { color: #c3e88d; }
+
+  .demo-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin: .75rem 0;
+  }
+  .demo-label { font-size: .75rem; color: var(--muted); margin-bottom: .75rem; font-family: 'Fira Code', monospace; direction: ltr; }
+
+  /* display demos */
+  .d-inline span {
+    background: var(--accent); color: #fff; padding: .2rem .6rem; border-radius: 4px;
+    font-size: .85rem; margin: .15rem; font-family: 'Fira Code', monospace;
+  }
+  .d-block div {
+    background: var(--accent2); color: #fff; padding: .4rem .75rem; border-radius: 4px;
+    font-size: .85rem; margin: .3rem 0; width: 100%; font-family: 'Fira Code', monospace;
+  }
+  .d-inline-block div {
+    display: inline-block;
+    background: var(--accent3); color: #0d0f14; padding: .4rem .75rem; border-radius: 4px;
+    font-size: .8rem; margin: .3rem; width: 90px; height: 55px;
+    text-align: center; line-height: 45px; vertical-align: top;
+    font-family: 'Fira Code', monospace;
+  }
+
+  /* box model */
+  .box-model-wrap { display: flex; justify-content: center; padding: 1rem; }
+  .bm-margin { background: rgba(251,146,60,.15); border: 2px dashed var(--accent4); padding: 16px; border-radius: 8px; }
+  .bm-margin-label { font-size: .65rem; color: var(--accent4); font-family: 'Fira Code', monospace; margin-bottom: 8px; }
+  .bm-border { background: rgba(167,139,250,.1); border: 4px solid var(--accent2); padding: 12px; }
+  .bm-border-label { font-size: .65rem; color: var(--accent2); font-family: 'Fira Code', monospace; margin-bottom: 6px; }
+  .bm-padding { background: rgba(79,142,247,.1); border: 2px dashed var(--accent); padding: 10px; }
+  .bm-padding-label { font-size: .65rem; color: var(--accent); font-family: 'Fira Code', monospace; margin-bottom: 4px; }
+  .bm-content { background: var(--accent3); color: #0d0f14; padding: .5rem 1.5rem; font-weight: 700; font-size: .85rem; text-align: center; font-family: 'Fira Code', monospace; }
+
+  /* float demo */
+  .float-demo { overflow: hidden; }
+  .float-demo .fl { float: left; width: 80px; height: 55px; background: var(--accent); border-radius: 6px; margin-right: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: .7rem; font-family: 'Fira Code', monospace; text-align: center; }
+  .float-demo .fr { float: right; width: 80px; height: 55px; background: var(--accent2); border-radius: 6px; margin-left: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: .7rem; font-family: 'Fira Code', monospace; text-align: center; }
+  .float-demo p { color: var(--muted); font-size: .85rem; padding: .4rem 0; }
+  .float-demo .clear { clear: both; }
+
+  /* color swatches */
+  .color-swatches { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+  .swatch { width: 65px; height: 45px; border-radius: 6px; display: flex; align-items: flex-end; padding: 3px 5px; }
+  .swatch span { font-size: .55rem; font-family: 'Fira Code', monospace; color: rgba(255,255,255,.85); line-height: 1.2; }
+
+  /* border radius demo */
+  .radius-demo { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-start; padding: .5rem 0; }
+  .radius-box {
+    width: 65px; height: 65px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: .6rem; color: #fff; font-family: 'Fira Code', monospace; text-align: center;
+  }
+  .radius-caption { font-size: .62rem; color: var(--muted); text-align: center; margin-top: 4px; font-family: 'Fira Code', monospace; }
+
+  /* mistakes */
+  .mistake-item {
+    background: rgba(248,113,113,.07);
+    border: 1px solid rgba(248,113,113,.2);
+    border-radius: 8px; padding: .65rem 1rem;
+    display: flex; gap: .6rem; align-items: flex-start;
+    margin-bottom: .5rem;
+  }
+  .mistake-text { font-size: .88rem; color: var(--text); }
+  .mistake-text code { font-family: 'Fira Code', monospace; font-size: .8rem; color: var(--danger); }
+
+  /* challenge */
+  .challenge {
+    background: rgba(251,191,36,.07);
+    border: 1px solid rgba(251,191,36,.25);
+    border-radius: 10px; padding: 1rem 1.25rem;
+    display: flex; gap: .75rem; align-items: flex-start;
+  }
+  .challenge-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .challenge h4 { font-size: .9rem; color: var(--warn); margin-bottom: .25rem; font-weight: 700; direction: ltr; }
+  .challenge .ar { font-size: .88rem; color: var(--muted); }
+
+  /* interview */
+  .interview-q {
+    background: rgba(79,142,247,.06);
+    border: 1px solid rgba(79,142,247,.15);
+    border-radius: 8px; padding: .75rem 1rem; margin-bottom: .5rem;
+    direction: ltr;
+  }
+  .q-en { font-size: .9rem; color: var(--text); font-weight: 600; margin-bottom: .25rem; }
+  .q-ar { font-size: .85rem; color: var(--muted); direction: rtl; text-align: right; border-top: 1px solid var(--border); padding-top: .25rem; margin-top: .25rem; }
+  .q-num { color: var(--accent); font-weight: 700; font-family: 'Fira Code', monospace; font-size: .75rem; margin-bottom: .2rem; }
+
+  /* two-col */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: .5rem 0; }
+
+  /* compare card */
+  .cmp-card { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: .75rem; }
+  .cmp-title { font-weight: 700; font-size: .85rem; margin-bottom: .4rem; font-family: 'Fira Code', monospace; }
+  .cmp-card ul { padding-left: 1.1rem; }
+  .cmp-card li { font-size: .85rem; color: var(--muted); margin-bottom: .2rem; }
+
+  /* final project */
+  .final-project {
+    background: linear-gradient(135deg, rgba(79,142,247,.1), rgba(167,139,250,.1));
+    border: 1px solid rgba(79,142,247,.3);
+    border-radius: 16px; padding: 2rem;
+    margin: 3rem 0; text-align: center;
+  }
+  .final-project h2 { font-size: 1.6rem; font-weight: 900; margin-bottom: .5rem; }
+  .checklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; text-align: left; margin: 1rem 0; }
+  .checklist-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: .5rem .75rem; font-size: .85rem; display: flex; align-items: center; gap: .5rem; }
+  .check { color: var(--accent3); }
+
+  footer { text-align: center; padding: 2.5rem 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  ul.notes { padding-left: 1.25rem; }
+  ul.notes li { color: var(--text); margin-bottom: .35rem; font-size: .9rem; }
+  ul.notes li::marker { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="logo">&lt;/&gt;</div>
+    <span>Yousef Eldbah — CSS Course</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#session3">Session 3</a></li>
+    <li><a href="#session4">Session 4</a></li>
+    <li><a href="#final">Final Project</a></li>
+    <li><a href="https://www.linkedin.com/in/yousef-eldbah/" target="_blank">LinkedIn ↗</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">🎨 CSS Fundamentals</div>
+  <h1>Sessions 3 & 4<br>CSS — من الصفر للاحتراف</h1>
+  <p>A structured course covering all CSS fundamentals — from Selectors to Layout and everything in between</p>
+  <div class="hero-meta">
+    <div class="chip">Instructor: <span>Yousef Eldbah</span></div>
+    <div class="chip">Level: <span>Beginner → Intermediate</span></div>
+    <div class="chip">Parts: <span>14</span></div>
+    <div class="chip">Track: <span>Front-End Dev</span></div>
+  </div>
+</section>
+
+<div class="container">
+
+<!-- ══ SESSION 3 ══ -->
+<div id="session3" class="session-header">
+  <div class="session-pill">SESSION 3</div>
+  <div class="session-title">CSS Intro · Selectors · Display</div>
+</div>
+
+<!-- PART 1 -->
+<div class="part">
+  <div class="part-header" onclick="toggle(this)">
+    <div class="part-num">01</div>
+    <div class="part-title">CSS Introduction <span class="part-sub">— What is CSS & How to Add It</span></div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body open">
+
+    <div class="section">
+      <div class="label label-def">Definition</div>
+      <p class="desc-en">CSS (Cascading Style Sheets) is the language used to style HTML pages — controlling colors, fonts, sizes, and layout.</p>
+      <div class="desc-ar">CSS هي لغة بنستخدمها عشان نحدد شكل صفحة الويب — الألوان، الخطوط، الأحجام، وترتيب العناصر. بدون CSS الصفحة بتبقى مجرد نص عادي.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-syntax">Syntax</div>
+      <pre><code><span class="sel">selector</span> {
+  <span class="prop">property</span>: <span class="val">value</span>;
+}
+
+<span class="cmt">/* Example */</span>
+<span class="sel">body</span> {
+  <span class="prop">background-color</span>: <span class="val">blue</span>;
+  <span class="prop">color</span>: <span class="val">white</span>;
+}</code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">3 Ways to Add CSS</div>
+
+      <p class="desc-en"><strong>1. Inline CSS</strong> — written directly inside the HTML tag:</p>
+      <div class="desc-ar">بنكتب الـ style جوّه الـ tag نفسه — الأضعف والأصعب في الصيانة.</div>
+      <pre><code><span class="tag">&lt;p</span> <span class="attr">style</span>=<span class="str">"color: red; font-size: 20px;"</span><span class="tag">&gt;</span>Hello<span class="tag">&lt;/p&gt;</span></code></pre>
+
+      <p class="desc-en"><strong>2. Internal CSS</strong> — inside a <code>&lt;style&gt;</code> tag in the <code>&lt;head&gt;</code>:</p>
+      <div class="desc-ar">بنكتبه جوّه تاج style في الـ head — مناسب للصفحة الواحدة.</div>
+      <pre><code><span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;style&gt;</span>
+    <span class="sel">p</span> { <span class="prop">color</span>: <span class="val">red</span>; }
+  <span class="tag">&lt;/style&gt;</span>
+<span class="tag">&lt;/head&gt;</span></code></pre>
+
+      <p class="desc-en"><strong>3. External CSS ✅ Best Practice</strong> — a separate <code>.css</code> file linked with <code>&lt;link&gt;</code>:</p>
+      <div class="desc-ar">ملف CSS منفصل بنربطه بـ link — ده الأفضل دايمًا لأنه بيفصل الـ HTML عن الـ CSS ويخلي الكود أنظف وأسهل في الصيانة.</div>
+      <pre><code><span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="str">"stylesheet"</span> <span class="attr">href</span>=<span class="str">"style.css"</span><span class="tag">&gt;</span></code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-life">Real Life Example</div>
+      <p class="desc-en">Think of HTML as the skeleton 🦴 and CSS as the clothes & makeup 💄 — same body, completely different look. Change the CSS file = change the entire website style without touching HTML.</p>
+      <div class="desc-ar">الـ HTML هو الهيكل العظمي، والـ CSS هو الملابس والألوان. لو غيرت ملف CSS بس غيرت شكل الموقع كله من غير ما تلمس الـ HTML.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-mistake">❌ Common Mistakes</div>
+      <div class="mistake-item"><span>⚠️</span><div class="mistake-text">Forgetting <code>;</code> at the end of each CSS line — <span class="ar" style="font-size:.82rem;">نسيان الـ semicolon بعد كل سطر.</span></div></div>
+      <div class="mistake-item"><span>⚠️</span><div class="mistake-text">Forgetting to link the CSS file with <code>&lt;link&gt;</code> — <span class="ar" style="font-size:.82rem;">نسيان ربط ملف CSS بـ HTML.</span></div></div>
+      <div class="mistake-item"><span>⚠️</span><div class="mistake-text">External CSS overrides Internal CSS if same specificity — <span class="ar" style="font-size:.82rem;">الـ External بيـ override الـ Internal لو نفس الـ specificity.</span></div></div>
+    </div>
+
+    <div class="section">
+      <div class="label label-challenge">⚡ Mini Challenge</div>
+      <div class="challenge">
+        <div class="challenge-icon">🎯</div>
+        <div>
+          <h4>Challenge: 3 Types of CSS</h4>
+          <div class="ar">اعمل صفحة HTML وطبّق نفس التنسيق (لون أخضر للنص) بالطرق الثلاثة: Inline, Internal, External. لاحظ الفرق في سهولة الكتابة والصيانة!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-interview">🎤 Interview Questions</div>
+      <div class="interview-q">
+        <div class="q-num">Q1</div>
+        <div class="q-en">What is the difference between Inline, Internal, and External CSS?</div>
+        <div class="q-ar">Inline: في نفس الـ tag. Internal: في &lt;style&gt; في الـ head. External: ملف .css منفصل. الـ External هو الأفضل لأنه يفصل الـ HTML عن الـ CSS.</div>
+      </div>
+      <div class="interview-q">
+        <div class="q-num">Q2</div>
+        <div class="q-en">If both Inline and External CSS are applied to the same element, which wins?</div>
+        <div class="q-ar">الـ Inline CSS له أعلى specificity وهيغلب الـ External — إلا لو استخدمت !important.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PART 2 -->
+<div class="part">
+  <div class="part-header" onclick="toggle(this)">
+    <div class="part-num">02</div>
+    <div class="part-title">Classes & IDs <span class="part-sub">— CSS Selectors</span></div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body open">
+
+    <div class="section">
+      <div class="label label-def">Definition</div>
+      <p class="desc-en"><strong>Class (.)</strong> — can be reused on multiple elements. <strong>ID (#)</strong> — unique, used on ONE element only per page.</p>
+      <div class="desc-ar"><strong>Class</strong>: بتتكرر على عناصر كتير — زي Label عام. <strong>ID</strong>: فريد لعنصر واحد بس — زي رقم الهوية. مش المفروض تكرر نفس الـ ID في نفس الصفحة.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-syntax">Syntax</div>
+      <pre><code><span class="cmt">/* HTML */</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"product-card"</span><span class="tag">&gt;</span>Card 1<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"product-card"</span><span class="tag">&gt;</span>Card 2<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">id</span>=<span class="str">"main-header"</span><span class="tag">&gt;</span>Header<span class="tag">&lt;/div&gt;</span>
+
+<span class="cmt">/* CSS */</span>
+<span class="sel">.product-card</span> { <span class="prop">background</span>: <span class="val">white</span>; <span class="prop">padding</span>: <span class="val">1rem</span>; }
+<span class="sel">#main-header</span>  { <span class="prop">background</span>: <span class="val">navy</span>;  <span class="prop">color</span>: <span class="val">white</span>; }
+
+<span class="cmt">/* Universal Selector — targets EVERYTHING */</span>
+<span class="sel">*</span> { <span class="prop">margin</span>: <span class="val">0</span>; <span class="prop">padding</span>: <span class="val">0</span>; }
+
+<span class="cmt">/* Nesting Selector — img inside .member only */</span>
+<span class="sel">.member img</span> { <span class="prop">width</span>: <span class="val">100%</span>; }
+<span class="sel">div > p</span>      { <span class="prop">color</span>: <span class="val">red</span>; } <span class="cmt">/* direct child only */</span></code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-life">Real Life Example</div>
+      <p class="desc-en">In a football team — all players share <code>class="player"</code> (same jersey style). But each player has a unique <code>id</code> (jersey number). Use Class to style all cards the same way, use ID to target one specific element.</p>
+      <div class="desc-ar">في فريق كرة — كل اللاعبين عندهم class="player" (نفس القميص)، بس كل واحد له id فريد (رقم القميص). عايز تلون كل الكروت؟ استخدم Class. عايز تميز عنصر واحد بس؟ استخدم ID.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">Clean Code Naming Rules</div>
+      <div class="two-col">
+        <div class="cmp-card" style="border-color: rgba(52,211,153,.3);">
+          <div class="cmp-title" style="color:var(--accent3);">✅ Good Names</div>
+          <pre style="margin:0; padding:.5rem; font-size:.8rem;"><code>header-title
+product-card
+main-section
+nav-menu
+user-avatar</code></pre>
+        </div>
+        <div class="cmp-card" style="border-color: rgba(248,113,113,.3);">
+          <div class="cmp-title" style="color:var(--danger);">❌ Bad Names</div>
+          <pre style="margin:0; padding:.5rem; font-size:.8rem;"><code>box1
+div2
+test123
+x
+aaa</code></pre>
+        </div>
+      </div>
+      <div class="desc-ar" style="margin-top:.5rem;">استخدم أسماء واضحة بتوصف وظيفة العنصر مش مكانه. الكود اللي بتكتبه النهارده لازم حد تاني يفهمه بعد 6 شهور!</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-challenge">⚡ Mini Challenge</div>
+      <div class="challenge">
+        <div class="challenge-icon">🎯</div>
+        <div>
+          <h4>Challenge: Classes & IDs</h4>
+          <div class="ar">اعمل 3 كروت منتج بنفس الـ class. كل كارت له لون مختلف باستخدام ID. جرب الـ nesting selector عشان تستهدف الصورة جوه الكارت بس.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-interview">🎤 Interview Questions</div>
+      <div class="interview-q">
+        <div class="q-num">Q1</div>
+        <div class="q-en">What is the difference between a Class and an ID?</div>
+        <div class="q-ar">Class بتتكرر على عناصر كتير. ID فريد لعنصر واحد. الـ ID له specificity أعلى من الـ Class.</div>
+      </div>
+      <div class="interview-q">
+        <div class="q-num">Q2</div>
+        <div class="q-en">What is the Universal Selector (*) and when do we use it?</div>
+        <div class="q-ar">بيستهدف كل عناصر الصفحة. بنستخدمه في CSS Reset عشان نشيل الـ margin والـ padding الافتراضيين للمتصفح.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PART 3 -->
+<div class="part">
+  <div class="part-header" onclick="toggle(this)">
+    <div class="part-num">03</div>
+    <div class="part-title">HTML Div <span class="part-sub">— The Container Element</span></div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body">
+
+    <div class="section">
+      <div class="label label-def">Definition</div>
+      <p class="desc-en">The <code>&lt;div&gt;</code> is a generic container — it groups elements together so you can style them as a unit. It's the most important layout element in HTML.</p>
+      <div class="desc-ar">الـ div هو حاوية فارغة بنستخدمها لتجميع العناصر مع بعض. هو أهم عنصر في الـ HTML من ناحية التنسيق والـ layout. مفيش معنى بصري خاص بيه — قوته من الـ CSS اللي بنحطه عليه.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">Example</div>
+      <pre><code><span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"card"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;h2&gt;</span>Product Name<span class="tag">&lt;/h2&gt;</span>
+  <span class="tag">&lt;p&gt;</span>Product description goes here<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;button&gt;</span>Buy Now<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="cmt">/* CSS */</span>
+<span class="sel">.card</span> {
+  <span class="prop">background</span>: <span class="val">white</span>;
+  <span class="prop">width</span>: <span class="val">300px</span>;
+  <span class="prop">padding</span>: <span class="val">20px</span>;
+  <span class="prop">text-align</span>: <span class="val">center</span>;
+}</code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-life">Real Life Example</div>
+      <p class="desc-en">Think of a <code>&lt;div&gt;</code> as a cardboard box 📦 — you put anything inside it (text, images, buttons), then style the whole box at once instead of styling each item separately.</p>
+      <div class="desc-ar">الـ div زي صندوق تعبئة — تحطه فيه أي حاجة وبعدين تتحكم في شكل الصندوق كله بـ CSS واحدة بدل ما تنسق كل عنصر لوحده.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-challenge">⚡ Mini Challenge</div>
+      <div class="challenge">
+        <div class="challenge-icon">🎯</div>
+        <div>
+          <h4>Challenge: Div Container</h4>
+          <div class="ar">اعمل navigation bar بـ div واحد جواه 4 links. نسّق الـ div بـ background داكن وخلّي النصوص بيضاء.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PART 4 -->
+<div class="part">
+  <div class="part-header" onclick="toggle(this)">
+    <div class="part-num">04</div>
+    <div class="part-title">Parent & Child + Percentage <span class="part-sub">— Width, Height & Units</span></div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body">
+
+    <div class="section">
+      <div class="label label-def">Definition</div>
+      <p class="desc-en"><strong>Parent</strong>: the outer/containing element. <strong>Child</strong>: the inner element. Percentages (%) are always calculated relative to the parent's size.</p>
+      <div class="desc-ar"><strong>Parent</strong> هو العنصر الأب (الحاوي). <strong>Child</strong> هو العنصر الجوّاني. الـ % بتُحسب من حجم الـ Parent مباشرة — لو Parent عنده 400px وحطيت 50% على الابن، الابن هياخد 200px.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-visual">Visual Demo</div>
+      <div class="demo-box">
+        <div class="demo-label">Parent div — 100% wide</div>
+        <div style="background:rgba(79,142,247,.15); border:2px dashed var(--accent); padding:10px; border-radius:6px;">
+          <div style="background:var(--accent);border-radius:4px;padding:7px;width:50%;color:#fff;font-size:.78rem;font-family:'Fira Code',monospace;text-align:center;margin-bottom:6px;">Child — 50%</div>
+          <div style="background:var(--accent2);border-radius:4px;padding:7px;width:30%;color:#fff;font-size:.78rem;font-family:'Fira Code',monospace;text-align:center;margin-bottom:6px;">Child — 30%</div>
+          <div style="background:var(--accent3);border-radius:4px;padding:7px;width:100%;color:#0d0f14;font-size:.78rem;font-family:'Fira Code',monospace;text-align:center;">Child — 100%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">Code Example</div>
+      <pre><code><span class="sel">.parent</span> {
+  <span class="prop">width</span>: <span class="val">800px</span>;
+  <span class="prop">height</span>: <span class="val">300px</span>;
+  <span class="prop">background</span>: <span class="val">#eee</span>;
+}
+
+<span class="sel">.child</span> {
+  <span class="prop">width</span>: <span class="val">50%</span>;    <span class="cmt">/* 400px — half of parent */</span>
+  <span class="prop">height</span>: <span class="val">200px</span>; <span class="cmt">/* fixed */</span>
+  <span class="prop">background</span>: <span class="val">coral</span>;
+}</code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">px vs % — When to use what?</div>
+      <div class="two-col">
+        <div class="cmp-card">
+          <div class="cmp-title" style="color:var(--accent);">px — Fixed</div>
+          <ul><li>Fixed size — never changes</li><li>Good for borders, icons, fonts</li><li>Not responsive by itself</li></ul>
+          <div class="desc-ar" style="margin-top:.4rem; font-size:.8rem;">حجم ثابت مش بيتغير مع تغيير الشاشة.</div>
+        </div>
+        <div class="cmp-card">
+          <div class="cmp-title" style="color:var(--accent2);">% — Relative</div>
+          <ul><li>Relative to parent size</li><li>Great for layouts</li><li>Foundation of responsive design</li></ul>
+          <div class="desc-ar" style="margin-top:.4rem; font-size:.8rem;">بيتغير مع حجم الأب — أساس الـ Responsive Design.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-challenge">⚡ Mini Challenge</div>
+      <div class="challenge">
+        <div class="challenge-icon">🎯</div>
+        <div>
+          <h4>Challenge: Parent & Child</h4>
+          <div class="ar">اعمل div أب عرضه 600px. جواه 3 divs أبناء: الأول 33.33%، التاني 50%، التالت 100% من عرض الأب. لاحظ الفرق في الحجم.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-interview">🎤 Interview Questions</div>
+      <div class="interview-q">
+        <div class="q-num">Q1</div>
+        <div class="q-en">What is the percentage (%) unit calculated from in CSS?</div>
+        <div class="q-ar">بتُحسب من الـ Parent element. لو مفيش parent صريح، بتاخد من الـ body أو الـ viewport.</div>
+      </div>
+      <div class="interview-q">
+        <div class="q-num">Q2</div>
+        <div class="q-en">What is the difference between px and %?</div>
+        <div class="q-ar">px ثابت مش بيتغير. % نسبي بيتغير حسب حجم الأب. للـ responsive design الـ % أفضل.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PART 5 -->
+<div class="part">
+  <div class="part-header" onclick="toggle(this)">
+    <div class="part-num">05</div>
+    <div class="part-title">Display Property <span class="part-sub">— inline · block · inline-block</span></div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body">
+
+    <div class="section">
+      <div class="label label-def">Definition</div>
+      <p class="desc-en">The <code>display</code> property controls how an element behaves in the document flow — whether it stays on the same line or forces a new line.</p>
+      <div class="desc-ar">الـ display property بيحدد إزاي العنصر بيظهر في الصفحة — هل يبقى في نفس السطر ولا ياخد سطر جديد لوحده.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-visual">Live Visual Demo</div>
+      <div class="demo-box">
+        <div class="demo-label">display: inline — stays in the same line, ignores width/height</div>
+        <div class="d-inline" style="margin-bottom:1rem;">
+          <span>span 1</span><span>span 2</span><span>span 3</span><span>no w/h control</span>
+        </div>
+
+        <div class="demo-label">display: block — takes full width, always starts on a new line</div>
+        <div class="d-block" style="margin-bottom:1rem;">
+          <div>div 1 — block</div>
+          <div>div 2 — block</div>
+        </div>
+
+        <div class="demo-label">display: inline-block — side by side + accepts width/height ✅</div>
+        <div class="d-inline-block">
+          <div>box 1</div>
+          <div>box 2</div>
+          <div>box 3</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">Code Example</div>
+      <pre><code><span class="cmt">/* inline — default for: span, a, img */</span>
+<span class="sel">.tag-label</span> { <span class="prop">display</span>: <span class="val">inline</span>; }
+
+<span class="cmt">/* block — default for: div, p, h1-h6 */</span>
+<span class="sel">.section</span>   { <span class="prop">display</span>: <span class="val">block</span>; }
+
+<span class="cmt">/* inline-block — best for nav items, icon buttons */</span>
+<span class="sel">.nav-item</span> {
+  <span class="prop">display</span>: <span class="val">inline-block</span>;
+  <span class="prop">width</span>: <span class="val">100px</span>;
+  <span class="prop">height</span>: <span class="val">40px</span>;
+  <span class="prop">background</span>: <span class="val">steelblue</span>;
+  <span class="prop">text-align</span>: <span class="val">center</span>;
+  <span class="prop">line-height</span>: <span class="val">40px</span>;
+}</code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-life">Real Life Example</div>
+      <p class="desc-en"><strong>inline</strong> → like words in a sentence, they flow next to each other.<br><strong>block</strong> → like paragraphs, each one starts on a new line.<br><strong>inline-block</strong> → like social media icons, side by side but with controllable size.</p>
+      <div class="desc-ar"><strong>inline</strong> → زي الكلمات في السطر، واحدة جنب التانية. <strong>block</strong> → زي الفقرات، كل واحدة في سطر جديد. <strong>inline-block</strong> → زي أيقونات التواصل الاجتماعي، جنب بعض بس بحجم محدد.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-mistake">❌ Common Mistakes</div>
+      <div class="mistake-item"><span>⚠️</span><div class="mistake-text">Trying to set <code>width/height</code> on an <code>inline</code> element — it won't work! Use <code>inline-block</code> instead. <span class="ar" style="font-size:.8rem;">الـ inline مش بيقبل width أو height — لازم تحوله inline-block.</span></div></div>
+      <div class="mistake-item"><span>⚠️</span><div class="mistake-text"><code>h1, h2, h3</code> are block by default — they always take a full new line even if their content is small. <span class="ar" style="font-size:.8rem;">الـ headings block بالافتراضي حتى لو المحتوى صغير.</span></div></div>
+    </div>
+
+    <div class="section">
+      <div class="label label-challenge">⚡ Mini Challenge</div>
+      <div class="challenge">
+        <div class="challenge-icon">🎯</div>
+        <div>
+          <h4>Challenge: Display</h4>
+          <div class="ar">اعمل Navigation Bar بـ ul وخلّي الـ li items بجانب بعض باستخدام <code style="font-family:'Fira Code',monospace;">display: inline-block</code>. حدد لكل item width وpadding وxlاحظ الفرق مع block.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-interview">🎤 Interview Questions</div>
+      <div class="interview-q">
+        <div class="q-num">Q1</div>
+        <div class="q-en">What is the difference between inline, block, and inline-block?</div>
+        <div class="q-ar">inline: في نفس السطر، مش بيقبل w/h. block: سطر جديد + كامل العرض. inline-block: في السطر + بيقبل w/h.</div>
+      </div>
+      <div class="interview-q">
+        <div class="q-num">Q2</div>
+        <div class="q-en">Which HTML elements are inline by default?</div>
+        <div class="q-ar">span, a, strong, em — وبعضهم inline-block زي: img, input, button.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PART 6 -->
+<div class="part">
+  <div class="part-header" onclick="toggle(this)">
+    <div class="part-num">06</div>
+    <div class="part-title">CSS Exercise #1 <span class="part-sub">— Profile Card Project</span></div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body">
+
+    <div class="section">
+      <div class="label label-example">Project: Profile Card</div>
+      <div class="desc-ar">هنبني Profile Card كاملة بالـ HTML و CSS اللي اتعلمناه في Session 3.</div>
+      <pre><code><span class="cmt">/* HTML */</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"profile-card"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;img</span> <span class="attr">src</span>=<span class="str">"photo.jpg"</span> <span class="attr">class</span>=<span class="str">"avatar"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;h2</span> <span class="attr">class</span>=<span class="str">"name"</span><span class="tag">&gt;</span>Yousef Eldbah<span class="tag">&lt;/h2&gt;</span>
+  <span class="tag">&lt;p</span>  <span class="attr">class</span>=<span class="str">"role"</span><span class="tag">&gt;</span>Full Stack Developer<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;button</span> <span class="attr">class</span>=<span class="str">"follow-btn"</span><span class="tag">&gt;</span>Follow<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="cmt">/* CSS */</span>
+<span class="sel">.profile-card</span> {
+  <span class="prop">width</span>: <span class="val">250px</span>;
+  <span class="prop">background</span>: <span class="val">white</span>;
+  <span class="prop">text-align</span>: <span class="val">center</span>;
+  <span class="prop">padding</span>: <span class="val">24px</span>;
+  <span class="prop">border-radius</span>: <span class="val">16px</span>;
+}
+<span class="sel">.avatar</span> {
+  <span class="prop">width</span>: <span class="val">80px</span>;
+  <span class="prop">height</span>: <span class="val">80px</span>;
+  <span class="prop">border-radius</span>: <span class="val">50%</span>;
+  <span class="prop">display</span>: <span class="val">block</span>;
+  <span class="prop">margin</span>: <span class="val">0 auto 12px</span>;
+}
+<span class="sel">.follow-btn</span> {
+  <span class="prop">display</span>: <span class="val">inline-block</span>;
+  <span class="prop">background</span>: <span class="val">#4f8ef7</span>;
+  <span class="prop">color</span>: <span class="val">white</span>;
+  <span class="prop">padding</span>: <span class="val">8px 28px</span>;
+  <span class="prop">border</span>: <span class="val">none</span>;
+  <span class="prop">border-radius</span>: <span class="val">8px</span>;
+}</code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-challenge">🏠 Session 3 — Homework</div>
+      <div class="challenge">
+        <div class="challenge-icon">📚</div>
+        <div>
+          <h4>Homework Assignment</h4>
+          <div class="ar">
+            1. Profile Card بصورة واسم وزرار Follow<br>
+            2. Navigation Bar بـ 4 links بجانب بعض<br>
+            3. 3 Product Cards بجانب بعض باستخدام inline-block
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ SESSION 4 ══ -->
+<div id="session4" class="session-header">
+  <div class="session-pill">SESSION 4</div>
+  <div class="session-title">Colors · Float · Box Model · Background</div>
+</div>
+
+<!-- PART 7 -->
+<div class="part">
+  <div class="part-header" onclick="toggle(this)">
+    <div class="part-num">07</div>
+    <div class="part-title">Color System <span class="part-sub">— Named · HEX · RGB · RGBA · HSL</span></div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body">
+
+    <div class="section">
+      <div class="label label-def">Definition</div>
+      <p class="desc-en">CSS supports 5 ways to define colors. Each has its use case.</p>
+      <div class="desc-ar">في CSS 5 طرق لكتابة الألوان. كل طريقة ليها استخدامها وبعضهم أقوى من التاني.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-visual">Color Demos</div>
+      <div class="demo-box">
+        <div class="demo-label">Named Colors</div>
+        <div class="color-swatches">
+          <div class="swatch" style="background:red"><span>red</span></div>
+          <div class="swatch" style="background:tomato"><span>tomato</span></div>
+          <div class="swatch" style="background:navy"><span>navy</span></div>
+          <div class="swatch" style="background:teal"><span>teal</span></div>
+          <div class="swatch" style="background:coral"><span>coral</span></div>
+        </div>
+        <div class="demo-label" style="margin-top:.75rem;">HEX Colors — #RRGGBB</div>
+        <div class="color-swatches">
+          <div class="swatch" style="background:#FF0000"><span>#FF0000</span></div>
+          <div class="swatch" style="background:#00FF00"><span>#00FF00</span></div>
+          <div class="swatch" style="background:#0000FF"><span>#0000FF</span></div>
+          <div class="swatch" style="background:#FF6600"><span>#FF6600</span></div>
+          <div class="swatch" style="background:#9932CC"><span>#9932CC</span></div>
+        </div>
+        <div class="demo-label" style="margin-top:.75rem;">RGBA — Alpha controls transparency</div>
+        <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
+          <div style="width:72px;height:42px;background:rgba(255,0,0,1);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#fff;font-family:'Fira Code',monospace;">alpha=1</div>
+          <div style="width:72px;height:42px;background:rgba(255,0,0,0.7);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#fff;font-family:'Fira Code',monospace;">alpha=.7</div>
+          <div style="width:72px;height:42px;background:rgba(255,0,0,0.4);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#fff;font-family:'Fira Code',monospace;">alpha=.4</div>
+          <div style="width:72px;height:42px;background:rgba(255,0,0,0.1);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#666;font-family:'Fira Code',monospace;">alpha=.1</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">How HEX Works</div>
+      <pre><code><span class="cmt">/* HEX = # + 6 digits (0-9 and a-f)
+   Digits 10-15 represented as a,b,c,d,e,f
+   Format: #RRGGBB  (Red, Green, Blue) */</span>
+
+<span class="val">#FF0000</span>  <span class="cmt">/* pure red   — R=255, G=0,   B=0   */</span>
+<span class="val">#00FF00</span>  <span class="cmt">/* pure green — R=0,   G=255, B=0   */</span>
+<span class="val">#0000FF</span>  <span class="cmt">/* pure blue  — R=0,   G=0,   B=255 */</span>
+<span class="val">#FFFFFF</span>  <span class="cmt">/* white      — all max */</span>
+<span class="val">#000000</span>  <span class="cmt">/* black      — all zero */</span>
+
+<span class="cmt">/* RGB */</span>
+<span class="prop">color</span>: <span class="val">rgb(255, 0, 0)</span>;
+
+<span class="cmt">/* RGBA — A = opacity (0 to 1) */</span>
+<span class="prop">color</span>: <span class="val">rgba(255, 0, 0, 0.5)</span>;  <span class="cmt">/* 50% transparent */</span>
+<span class="prop">background</span>: <span class="val">rgba(0, 0, 0, 0.7)</span>; <span class="cmt">/* dark overlay */</span>
+
+<span class="cmt">/* HSL — Hue (0-360), Saturation%, Lightness% */</span>
+<span class="prop">color</span>: <span class="val">hsl(0, 100%, 50%)</span>;    <span class="cmt">/* red */</span>
+<span class="prop">color</span>: <span class="val">hsl(240, 100%, 50%)</span>; <span class="cmt">/* blue */</span></code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-challenge">⚡ Mini Challenge</div>
+      <div class="challenge">
+        <div class="challenge-icon">🎯</div>
+        <div>
+          <h4>Challenge: Color System</h4>
+          <div class="ar">اعمل 5 مربعات، كل واحد بلون بطريقة مختلفة: Named, HEX, RGB, RGBA, HSL. لاحظ إن الـ RGBA بيخليه شفاف.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-interview">🎤 Interview Questions</div>
+      <div class="interview-q">
+        <div class="q-num">Q1</div>
+        <div class="q-en">What are the different ways to define colors in CSS?</div>
+        <div class="q-ar">Named (red), HEX (#FF0000), RGB (rgb(255,0,0)), RGBA (مع شفافية), HSL (hue, saturation, lightness).</div>
+      </div>
+      <div class="interview-q">
+        <div class="q-num">Q2</div>
+        <div class="q-en">What is the difference between RGB and RGBA?</div>
+        <div class="q-ar">RGBA بيضيف قناة Alpha للشفافية. القيمة من 0 (شفاف كامل) إلى 1 (معتم كامل).</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PART 9 -->
+<div class="part">
+  <div class="part-header" onclick="toggle(this)">
+    <div class="part-num">09</div>
+    <div class="part-title">Float & Clear <span class="part-sub">— Old School Layout Technique</span></div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body">
+
+    <div class="section">
+      <div class="label label-def">Definition</div>
+      <p class="desc-en"><code>float</code> takes an element out of normal document flow and pushes it left or right — letting other content wrap around it. <code>clear</code> stops elements from wrapping around floated elements.</p>
+      <div class="desc-ar"><code>float</code> بيخرج العنصر من التدفق الطبيعي للصفحة ويخليه يطفو لليمين أو اليسار. <code>clear</code> بيمنع العناصر التالية من الالتفاف حول العنصر الطافي.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-visual">Visual Demo</div>
+      <div class="demo-box">
+        <div class="demo-label">float: left</div>
+        <div class="float-demo" style="margin-bottom:1rem; min-height:70px;">
+          <div class="fl">float<br>left</div>
+          <p>This text wraps around the floated element on the right side. This is how float was originally designed — for text wrapping around images.</p>
+          <div class="clear"></div>
+        </div>
+        <div class="demo-label">float: right</div>
+        <div class="float-demo" style="min-height:70px;">
+          <div class="fr">float<br>right</div>
+          <p>Text wraps to the left of the floated element. Always use clear:both after the last floated element!</p>
+          <div class="clear"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">2-Column Layout with Float</div>
+      <pre><code><span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"wrapper"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"sidebar"</span><span class="tag">&gt;</span>Sidebar<span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"content"</span><span class="tag">&gt;</span>Main Content<span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"clearfix"</span><span class="tag">&gt;&lt;/div&gt;</span>  <span class="cmt">&lt;!-- important! --&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="sel">.sidebar</span>  { <span class="prop">float</span>: <span class="val">left</span>; <span class="prop">width</span>: <span class="val">30%</span>; <span class="prop">background</span>: <span class="val">coral</span>; }
+<span class="sel">.content</span>  { <span class="prop">float</span>: <span class="val">left</span>; <span class="prop">width</span>: <span class="val">70%</span>; <span class="prop">background</span>: <span class="val">steelblue</span>; }
+<span class="sel">.clearfix</span> { <span class="prop">clear</span>: <span class="val">both</span>; } <span class="cmt">/* ALWAYS after last float */</span></code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-mistake">❌ Common Mistakes</div>
+      <div class="mistake-item"><span>⚠️</span><div class="mistake-text">Using <code>float</code> without <code>clear: both</code> — layout collapses completely. <span class="ar" style="font-size:.8rem;">استخدام float بدون clear:both بيخلي الـ layout ينهار.</span></div></div>
+      <div class="mistake-item"><span>⚠️</span><div class="mistake-text">Not placing the clearfix div after the LAST floated element. <span class="ar" style="font-size:.8rem;">الـ clearfix لازم يكون بعد آخر div عنده float.</span></div></div>
+    </div>
+
+    <div class="section">
+      <div class="label label-challenge">⚡ Mini Challenge</div>
+      <div class="challenge">
+        <div class="challenge-icon">🎯</div>
+        <div>
+          <h4>Challenge: Float Layout</h4>
+          <div class="ar">اعمل صفحة بـ header + sidebar (30%) + content (70%) + footer. استخدم float ومتنساش clear:both!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-interview">🎤 Interview Questions</div>
+      <div class="interview-q">
+        <div class="q-num">Q1</div>
+        <div class="q-en">What is float and what is clear in CSS?</div>
+        <div class="q-ar">float بيخرج العنصر من تدفق الصفحة الطبيعي ويجعله يطفو. clear:both بيمنع العنصر التالي من الالتفاف حوله.</div>
+      </div>
+      <div class="interview-q">
+        <div class="q-num">Q2</div>
+        <div class="q-en">Why don't we use float for layouts in modern CSS?</div>
+        <div class="q-ar">لأن Flexbox وGrid أسهل وأقوى بكتير. Float اتصمم أصلًا للنصوص والصور مش الـ layouts الكاملة.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PART 10-11 -->
+<div class="part">
+  <div class="part-header" onclick="toggle(this)">
+    <div class="part-num">10-11</div>
+    <div class="part-title">Margin & Padding + Box Model <span class="part-sub">— Spacing & Sizing</span></div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body">
+
+    <div class="section">
+      <div class="label label-def">The Box Model</div>
+      <p class="desc-en">Every HTML element is a rectangular box made of 4 layers (from inside out): Content → Padding → Border → Margin.</p>
+      <div class="desc-ar">كل عنصر HTML عبارة عن صندوق من 4 طبقات من الداخل للخارج: Content (المحتوى) ← Padding (المسافة الداخلية) ← Border (الحدود) ← Margin (المسافة الخارجية).</div>
+      <div class="box-model-wrap">
+        <div class="bm-margin">
+          <div class="bm-margin-label">Margin — outside space</div>
+          <div class="bm-border">
+            <div class="bm-border-label">Border</div>
+            <div class="bm-padding">
+              <div class="bm-padding-label">Padding — inside space</div>
+              <div class="bm-content">Content</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">Margin — Outside Spacing</div>
+      <pre><code><span class="cmt">/* all sides */</span>
+<span class="sel">.box</span> { <span class="prop">margin</span>: <span class="val">20px</span>; }
+
+<span class="cmt">/* top | right | bottom | left (clockwise) */</span>
+<span class="sel">.box</span> { <span class="prop">margin</span>: <span class="val">10px 20px 10px 20px</span>; }
+
+<span class="cmt">/* shorthand: top/bottom | left/right */</span>
+<span class="sel">.box</span> { <span class="prop">margin</span>: <span class="val">10px 20px</span>; }
+
+<span class="cmt">/* individual sides */</span>
+<span class="sel">.box</span> {
+  <span class="prop">margin-top</span>: <span class="val">10px</span>;
+  <span class="prop">margin-right</span>: <span class="val">20px</span>;
+  <span class="prop">margin-bottom</span>: <span class="val">10px</span>;
+  <span class="prop">margin-left</span>: <span class="val">20px</span>;
+}
+
+<span class="cmt">/* center element horizontally */</span>
+<span class="sel">.centered</span> {
+  <span class="prop">width</span>: <span class="val">300px</span>;  <span class="cmt">/* width required! */</span>
+  <span class="prop">margin</span>: <span class="val">0 auto</span>;
+}</code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">Padding — Inside Spacing</div>
+      <pre><code><span class="sel">.btn</span> {
+  <span class="prop">padding</span>: <span class="val">10px 24px</span>; <span class="cmt">/* top/bottom | left/right */</span>
+  <span class="prop">background</span>: <span class="val">#4f8ef7</span>;
+  <span class="prop">color</span>: <span class="val">white</span>;
+}</code></pre>
+      <div class="demo-box">
+        <div class="demo-label">Same button — different padding values:</div>
+        <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+          <button style="background:var(--accent);color:#fff;border:none;border-radius:6px;font-family:'Cairo',sans-serif;cursor:default;padding:2px 6px;font-size:.82rem;">padding: 2px 6px</button>
+          <button style="background:var(--accent);color:#fff;border:none;border-radius:6px;font-family:'Cairo',sans-serif;cursor:default;padding:10px 24px;font-size:.82rem;">padding: 10px 24px</button>
+          <button style="background:var(--accent);color:#fff;border:none;border-radius:6px;font-family:'Cairo',sans-serif;cursor:default;padding:18px 40px;font-size:.82rem;">padding: 18px 40px</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">Margin vs Padding — Key Difference</div>
+      <div class="two-col">
+        <div class="cmp-card">
+          <div class="cmp-title" style="color:var(--accent);">Margin</div>
+          <ul><li>Space outside the element</li><li>Between elements</li><li>Doesn't affect background color</li></ul>
+          <div class="desc-ar" style="margin-top:.4rem; font-size:.8rem;">المسافة بين العنصر والعناصر التانية — برّه الـ border.</div>
+        </div>
+        <div class="cmp-card">
+          <div class="cmp-title" style="color:var(--accent2);">Padding</div>
+          <ul><li>Space inside the element</li><li>Between content & border</li><li>Affected by background color</li></ul>
+          <div class="desc-ar" style="margin-top:.4rem; font-size:.8rem;">المسافة بين المحتوى والـ border — جوّه العنصر.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-mistake">❌ Common Mistakes</div>
+      <div class="mistake-item"><span>⚠️</span><div class="mistake-text">Confusing Margin with Padding — remember: Margin is outside, Padding is inside. <span class="ar" style="font-size:.8rem;">Margin = برّه، Padding = جوّه.</span></div></div>
+      <div class="mistake-item"><span>⚠️</span><div class="mistake-text"><code>margin: auto</code> only works on block elements with a defined width. <span class="ar" style="font-size:.8rem;">margin:auto محتاج width محددة وعنصر block.</span></div></div>
+    </div>
+
+    <div class="section">
+      <div class="label label-challenge">⚡ Mini Challenge</div>
+      <div class="challenge">
+        <div class="challenge-icon">🎯</div>
+        <div>
+          <h4>Challenge: Box Model</h4>
+          <div class="ar">اعمل card بـ padding: 20px، margin: 15px من ناحيتين، وborder. افتح الـ DevTools (F12) وشوف الـ Box Model في الـ Inspector — هتلاقيه مبين بالألوان!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-interview">🎤 Interview Questions</div>
+      <div class="interview-q">
+        <div class="q-num">Q1</div>
+        <div class="q-en">Explain the CSS Box Model.</div>
+        <div class="q-ar">كل عنصر HTML صندوق من 4 طبقات: Content (المحتوى) + Padding (مسافة داخلية) + Border (حدود) + Margin (مسافة خارجية).</div>
+      </div>
+      <div class="interview-q">
+        <div class="q-num">Q2</div>
+        <div class="q-en">What is the difference between Margin and Padding?</div>
+        <div class="q-ar">Margin = المسافة بين العنصر والعناصر المجاورة (خارج الـ border). Padding = المسافة بين المحتوى والـ border (داخل العنصر).</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PART 13 -->
+<div class="part">
+  <div class="part-header" onclick="toggle(this)">
+    <div class="part-num">13</div>
+    <div class="part-title">Border & Border Radius <span class="part-sub">— Styling Element Edges</span></div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body">
+
+    <div class="section">
+      <div class="label label-example">Border Properties</div>
+      <pre><code><span class="sel">.box</span> {
+  <span class="cmt">/* shorthand: width | style | color */</span>
+  <span class="prop">border</span>: <span class="val">2px solid red</span>;
+
+  <span class="cmt">/* individual properties */</span>
+  <span class="prop">border-width</span>: <span class="val">3px</span>;
+  <span class="prop">border-style</span>: <span class="val">dashed</span>; <span class="cmt">/* solid|dashed|dotted|double */</span>
+  <span class="prop">border-color</span>: <span class="val">#4f8ef7</span>;
+
+  <span class="cmt">/* specific sides only */</span>
+  <span class="prop">border-top</span>:    <span class="val">2px solid blue</span>;
+  <span class="prop">border-bottom</span>: <span class="val">3px dotted green</span>;
+  <span class="prop">border-left</span>:   <span class="val">none</span>;
+}</code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-visual">Border Radius Demo</div>
+      <div class="demo-box">
+        <div class="radius-demo">
+          <div><div class="radius-box" style="border-radius:0">0</div><div class="radius-caption">radius: 0</div></div>
+          <div><div class="radius-box" style="border-radius:8px">8px</div><div class="radius-caption">radius: 8px</div></div>
+          <div><div class="radius-box" style="border-radius:20px">20px</div><div class="radius-caption">radius: 20px</div></div>
+          <div><div class="radius-box" style="border-radius:50%">50%</div><div class="radius-caption">radius: 50%<br>= circle</div></div>
+          <div><div class="radius-box" style="border-radius:999px; width:120px;">pill</div><div class="radius-caption">radius: 999px<br>= pill shape</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-example">Common Use Cases</div>
+      <pre><code><span class="sel">.card</span>   { <span class="prop">border-radius</span>: <span class="val">12px</span>; }
+<span class="sel">.avatar</span> { <span class="prop">border-radius</span>: <span class="val">50%</span>; }    <span class="cmt">/* circle — needs equal w/h */</span>
+<span class="sel">.btn</span>    { <span class="prop">border-radius</span>: <span class="val">999px</span>; }  <span class="cmt">/* pill shape */</span>
+
+<span class="cmt">/* individual corners */</span>
+<span class="sel">.custom</span> {
+  <span class="prop">border-top-left-radius</span>:     <span class="val">20px</span>;
+  <span class="prop">border-top-right-radius</span>:    <span class="val">0</span>;
+  <span class="prop">border-bottom-right-radius</span>: <span class="val">20px</span>;
+  <span class="prop">border-bottom-left-radius</span>:  <span class="val">0</span>;
+}</code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-challenge">⚡ Mini Challenge</div>
+      <div class="challenge">
+        <div class="challenge-icon">🎯</div>
+        <div>
+          <h4>Challenge: Border Radius</h4>
+          <div class="ar">اعمل 4 مربعات: الأول بدون radius، التاني 8px، التالت 50% (دايرة)، الرابع border-radius مختلف لكل ركن.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-interview">🎤 Interview Questions</div>
+      <div class="interview-q">
+        <div class="q-num">Q1</div>
+        <div class="q-en">What border styles are available in CSS?</div>
+        <div class="q-ar">solid, dashed, dotted, double, groove, ridge, inset, outset, none, hidden.</div>
+      </div>
+      <div class="interview-q">
+        <div class="q-num">Q2</div>
+        <div class="q-en">How do you make a circular image in CSS?</div>
+        <div class="q-ar">الصورة لازم تكون مربعة (width = height)، وبعدين border-radius: 50%.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PART 14 -->
+<div class="part">
+  <div class="part-header" onclick="toggle(this)">
+    <div class="part-num">14</div>
+    <div class="part-title">Background <span class="part-sub">— Color · Image · Size · Position</span></div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body">
+
+    <div class="section">
+      <div class="label label-example">Background Properties</div>
+      <pre><code><span class="sel">.hero</span> {
+  <span class="prop">background-color</span>: <span class="val">#1e2330</span>;
+
+  <span class="prop">background-image</span>: <span class="val">url("hero.jpg")</span>;
+
+  <span class="prop">background-repeat</span>: <span class="val">no-repeat</span>; <span class="cmt">/* repeat|repeat-x|repeat-y */</span>
+
+  <span class="prop">background-size</span>: <span class="val">cover</span>;       <span class="cmt">/* cover|contain|100% 100% */</span>
+
+  <span class="prop">background-position</span>: <span class="val">center</span>;   <span class="cmt">/* top|bottom|left|right */</span>
+
+  <span class="prop">background-attachment</span>: <span class="val">fixed</span>;  <span class="cmt">/* fixed|scroll — parallax! */</span>
+}</code></pre>
+    </div>
+
+    <div class="section">
+      <div class="label label-visual">cover vs contain</div>
+      <div class="demo-box">
+        <div class="two-col">
+          <div>
+            <div class="demo-label">background-size: cover</div>
+            <div style="height:80px;background:linear-gradient(135deg,var(--accent),var(--accent2));background-size:cover;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.78rem;font-family:'Fira Code',monospace;">Fills entire div<br>(may crop)</div>
+          </div>
+          <div>
+            <div class="demo-label">background-size: contain</div>
+            <div style="height:80px;background:var(--surface);background-image:linear-gradient(135deg,var(--accent),var(--accent2));background-size:40% 60%;background-repeat:no-repeat;background-position:center;border-radius:6px;"></div>
+          </div>
+        </div>
+        <div style="margin-top:.75rem; font-size:.82rem; color:var(--muted);">
+          <strong style="color:var(--accent3);">cover</strong>: image scales to fill — may be cropped on edges.<br>
+          <strong style="color:var(--accent4);">contain</strong>: full image visible — may leave empty space.
+        </div>
+        <div class="desc-ar" style="margin-top:.4rem; font-size:.82rem;">cover: الصورة بتكبر لتغطي كل الـ div حتى لو اتقطعت. contain: الصورة بتظهر كاملة بس ممكن يكون فيه فراغات.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-life">Real Life Example</div>
+      <p class="desc-en"><code>cover</code> → hero section images that fill the entire screen regardless of screen size.<br><code>contain</code> → product logos that must appear fully without cropping.</p>
+      <div class="desc-ar"><code>cover</code> → الـ hero section في المواقع — الصورة بتغطي كل الشاشة. <code>contain</code> → الـ logo — لازم يظهر كامل من غير ما يتقطع.</div>
+    </div>
+
+    <div class="section">
+      <div class="label label-challenge">⚡ Mini Challenge</div>
+      <div class="challenge">
+        <div class="challenge-icon">🎯</div>
+        <div>
+          <h4>Challenge: Background</h4>
+          <div class="ar">اعمل hero section بـ background-image من الـ internet. جرب cover وcontain وشوف الفرق. حط عليه نص أبيض في النص باستخدام <code style="font-family:'Fira Code',monospace;">text-align: center</code>.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label label-interview">🎤 Interview Questions</div>
+      <div class="interview-q">
+        <div class="q-num">Q1</div>
+        <div class="q-en">What is the difference between background-size: cover and contain?</div>
+        <div class="q-ar">cover: الصورة بتكبر لتغطي الحاوية كلها وممكن تتقطع. contain: الصورة بتظهر كاملة بدون قطع حتى لو في فراغات.</div>
+      </div>
+      <div class="interview-q">
+        <div class="q-num">Q2</div>
+        <div class="q-en">What does background-attachment: fixed do?</div>
+        <div class="q-ar">الصورة بتبقى ثابتة حتى لو المستخدم بيعمل scroll — بيعمل تأثير Parallax.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FINAL PROJECT -->
+<div id="final" class="final-project">
+  <h2>🚀 Final Project — Landing Page</h2>
+  <p>Apply everything from Sessions 3 & 4 in one complete page</p>
+  <div class="checklist">
+    <div class="checklist-item"><div class="check">✓</div> Header</div>
+    <div class="checklist-item"><div class="check">✓</div> Hero Section</div>
+    <div class="checklist-item"><div class="check">✓</div> About Section</div>
+    <div class="checklist-item"><div class="check">✓</div> Skills Section</div>
+    <div class="checklist-item"><div class="check">✓</div> Contact Section</div>
+    <div class="checklist-item"><div class="check">✓</div> Footer</div>
+    <div class="checklist-item"><div class="check">✓</div> CSS Classes & IDs</div>
+    <div class="checklist-item"><div class="check">✓</div> HEX / RGBA Colors</div>
+    <div class="checklist-item"><div class="check">✓</div> Width & Height</div>
+    <div class="checklist-item"><div class="check">✓</div> Display Property</div>
+    <div class="checklist-item"><div class="check">✓</div> Float & Clear</div>
+    <div class="checklist-item"><div class="check">✓</div> Margin & Padding</div>
+    <div class="checklist-item"><div class="check">✓</div> Border Radius</div>
+    <div class="checklist-item"><div class="check">✓</div> Background Image</div>
+  </div>
+</div>
+
+<!-- FULL INTERVIEW PREP -->
+<div class="part" style="margin-bottom:3rem;">
+  <div class="part-header" onclick="toggle(this)" style="border-radius:12px; background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(167,139,250,.08)); border-color:rgba(79,142,247,.3);">
+    <div class="part-num" style="background:linear-gradient(135deg,var(--accent3),var(--accent));">🎤</div>
+    <div class="part-title">Full Interview Prep — CSS Top 10 Questions</div>
+    <div class="toggle-icon">▼</div>
+  </div>
+  <div class="part-body">
+    <div class="interview-q"><div class="q-num">Q1</div><div class="q-en">What is CSS?</div><div class="q-ar">CSS هي Cascading Style Sheets — لغة لتنسيق صفحات HTML من ناحية الألوان والأبعاد والـ layout.</div></div>
+    <div class="interview-q"><div class="q-num">Q2</div><div class="q-en">What is the difference between Inline, Internal, and External CSS?</div><div class="q-ar">Inline: في نفس الـ tag. Internal: في &lt;style&gt; في الـ head. External: ملف .css منفصل — الأفضل.</div></div>
+    <div class="interview-q"><div class="q-num">Q3</div><div class="q-en">What is the difference between a Class and an ID?</div><div class="q-ar">Class تتكرر على عناصر كتير. ID فريد لعنصر واحد. الـ ID له specificity أعلى.</div></div>
+    <div class="interview-q"><div class="q-num">Q4</div><div class="q-en">What is the difference between inline, block, and inline-block?</div><div class="q-ar">inline: في نفس السطر، مش بيقبل w/h. block: سطر جديد + كامل العرض. inline-block: في السطر + بيقبل w/h.</div></div>
+    <div class="interview-q"><div class="q-num">Q5</div><div class="q-en">What is float in CSS?</div><div class="q-ar">property بتخرج العنصر من التدفق الطبيعي وتخليه يطفو لليمين أو اليسار.</div></div>
+    <div class="interview-q"><div class="q-num">Q6</div><div class="q-en">What is clear and why do we need it?</div><div class="q-ar">بيمنع العنصر من الالتفاف حول العناصر الطافية. clear:both = يمنع من الجانبين. مهم جدًا بعد الـ floats.</div></div>
+    <div class="interview-q"><div class="q-num">Q7</div><div class="q-en">Explain the CSS Box Model.</div><div class="q-ar">Content → Padding → Border → Margin. كل عنصر HTML عبارة عن هذه الطبقات الأربعة.</div></div>
+    <div class="interview-q"><div class="q-num">Q8</div><div class="q-en">What is the difference between Margin and Padding?</div><div class="q-ar">Margin = مسافة خارج العنصر. Padding = مسافة داخل العنصر بين المحتوى والـ border.</div></div>
+    <div class="interview-q"><div class="q-num">Q9</div><div class="q-en">What are the different color formats in CSS?</div><div class="q-ar">Named (red), HEX (#FF0000), RGB, RGBA (مع شفافية), HSL.</div></div>
+    <div class="interview-q"><div class="q-num">Q10</div><div class="q-en">What is the difference between px and %?</div><div class="q-ar">px ثابت. % نسبية من الـ parent. الـ % أفضل للـ responsive design.</div></div>
+  </div>
+</div>
+
+</div>
+
+<footer>
+  <p>Made with ❤️ by <a href="https://www.linkedin.com/in/yousef-eldbah/" target="_blank">Yousef Eldbah</a> — Full Stack Developer</p>
+  <p style="margin-top:.4rem; font-size:.78rem;">Sessions 3 & 4 · CSS Fundamentals Course</p>
+</footer>
+
+<script>
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    const icon = header.querySelector('.toggle-icon');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+  }
+  document.querySelectorAll('.part-body.open').forEach(body => {
+    body.previousElementSibling.querySelector('.toggle-icon').style.transform = 'rotate(180deg)';
+  });
+</script>
+</body>
+</html>
